@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
   styleUrl: './punto2.css'
 })
 export class Punto2 {
-    producto = [
+  productos: any[] = [
     { 
       nombre: 'Mario Kart™ World', 
       descripcion: 'Prepara tus llantas para un juego totalmente nuevo de la serie Mario Kart', 
@@ -27,7 +27,6 @@ export class Punto2 {
       precio: 1500000,
       img: 'assets/images/1-ps5.jpg'
     },
-    
     {
       nombre: 'Auriculares HyperX Cloud Stinger Core Wireless - PS4/PS5', 
       descripcion: 'Los auriculares inalámbricos HyperX Cloud Stinger Core son ligeros, duraderos y aptos para jugar en sistemas PS4™ y PS5™.', 
@@ -38,34 +37,121 @@ export class Punto2 {
 
   carrito: any[] = [];
   total: number = 0;
-  compraFinalizada: boolean = false;
 
-  agregarAlCarrito(producto: any) {
-    // Verificar si el producto ya está en el carrito
-    const productoExistente = this.carrito.find(item => item.nombre === producto.nombre);
-    
-    if (!productoExistente) {
-      this.carrito.push({...producto, cantidad: 1});
-      this.calcularTotal();
-      this.compraFinalizada = false;
+  constructor() {}
+
+  agregarAlCarrito(producto: any): void {
+    let yaExiste: boolean = false;
+    for (let i=0; i < this.carrito.length; i++) {
+      if (this.carrito[i].nombre === producto.nombre) {
+        yaExiste = true;
+        break;
+      }
+    }
+    if (yaExiste === false) {
+      this.carrito.push(producto);
+      this.total = this.total + producto.precio;
+    }  else{
+      alert('El producto"' + producto.nombre + '" ya se encuentra en el carrito');
     }
   }
 
-  calcularTotal() {
-    this.total = this.carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
-  }
-
-  getCantidadProductos() {
-    return this.carrito.length;
-  }
-
-  finalizarCompra() {
-    this.compraFinalizada = true;
-    this.carrito = [];
+  pagar(): void {
+    this.carrito = new Array();
     this.total = 0;
   }
 
-  cerrarModal() {
-    this.compraFinalizada = false;
-  }
 }
+
+
+
+
+
+
+
+//descuento se escribe con 0.20 para 20%
+/*
+  La expresión precio - (precio * descuento) calcula el precio final de un producto aplicando un 
+  descuento. Primero multiplica el precio por el porcentaje de descuento para obtener cuánto dinero 
+  se debe descontar, y luego ese valor se resta al precio original. Por ejemplo, si un producto cuesta 
+  $1000 y tiene un descuento del 20% (0.20), primero se calcula 1000 * 0.20 = 200, y después 1000 - 200 = 
+  800, dando como resultado el precio final con descuento aplicado.
+*/
+
+//Si agrego a una propiedad mas al objeto como por ejemplo descuento, tengo que agregarselo a 
+// todos los productos, aunque no lo use, para que no me tire error de que no existe esa propiedad 
+// en los objetos que no la tienen.
+
+//Caso que sea descuento el atributo a agregar:
+// agregar al inicio despues del constructor:
+/*
+  obtenerPrecioFinal(producto: any): number {
+    return producto.precio - (producto.precio * producto.descuento);
+  }
+*/
+
+//Luego modificar agregarAlCarrito:
+/*
+   agregarAlCarrito(producto: any): void {
+    let yaExiste: boolean = false;
+    for (let i = 0; i < this.carrito.length; i++) {
+      if (this.carrito[i].nombre === producto.nombre) {
+        yaExiste = true;
+        break;
+      }
+    }
+    if (yaExiste === false) {
+      this.carrito.push(producto);
+      this.total += this.obtenerPrecioFinal(producto);
+    } else {
+      alert('El producto "' + producto.nombre + '" ya se encuentra en el carrito');
+    }
+  }
+*/
+
+//Luego en el html agregar:
+/*
+   <!-- Descuento -->
+            <p class="mb-1 text-success">
+                Descuento:
+                {{ prod.descuento | percent }}
+            </p>
+    <!-- Precio final -->
+            <p class="fs-5 fw-bold text-danger">
+                {{ obtenerPrecioFinal(prod) | currency }}
+            </p>
+*/
+
+// Función para agregar o incrementar la cantidad de un producto
+/*
+  agregarAlCarrito(producto: any): void {
+    let yaExiste: boolean = false;
+    for (let i = 0; i < this.carrito.length; i++) {
+      if (this.carrito[i].nombre === producto.nombre) {
+        this.carrito[i].cantidad = this.carrito[i].cantidad + 1;
+        yaExiste = true;
+        break;
+      }
+    }
+    if (yaExiste === false) {
+      let productoTemp = {
+        nombre: producto.nombre,
+        descripcion: producto.descripcion,
+        img: producto.img,
+        precio: producto.precio,
+        cantidad: 1
+      };
+      this.carrito.push(productoTemp);
+    }  
+    this.total = this.total + producto.precio;
+  }
+*/
+
+//En el html agregar debajo del precio:
+/*
+  <h6 class="my-0">{{ item.nombre }}</h6>
+  <small class="text-muted">Cantidad: {{ item.cantidad }}</small>
+  <span class="text-muted">{{ item.precio * item.cantidad | currency }}</span>
+*/
+
+//Si es iva el calculo es: precio + (precio * iva)

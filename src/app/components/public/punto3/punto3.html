@@ -1,27 +1,36 @@
-<div class="container mt-4 pb-5 contenedor">
-  <div class="row justify-content-center">
-    
-    <div class="col-12 col-md-8 col-lg-6">
-      
-      <h1 class="text-center mb-4">Juego de memoria</h1>
+<div class="container mt-4 text-center">
+  <h1 class="mb-3">Juego de Memoria</h1>
+  <div class="m-3 p-3">
+    <button (click)="iniciarJuego()" class="btn btn-success me-2">INICIAR</button>
+    <button (click)="reiniciarJuego()" class="btn btn-danger me-2">REINICIAR</button>
+    <button (click)="intentar()" *ngIf="juegoIniciado" class="btn btn-primary">INTENTAR</button>
+  </div>
 
-      <div class="row row-cols-4 g-3 mb-5">
-        @for(carta of cartas; track carta.id) {
-          <div class="col">
-            <div class="carta card d-flex justify-content-center align-items-center h-100" 
-                 (click)="voltearCarta(carta)"
-                 [class]="carta.volteada || carta.emparejada ? 'bg-success' : ''"
-                 [style.cursor]="jugable ? 'pointer' : 'not-allowed'"
-            >
-              {{carta.volteada || carta.emparejada ? carta.imagen : '?'}}
+  <div *ngIf="juegoIniciado" class="mb-2">
+    <h4>Intentos restantes: <span class="badge bg-warning text-dark">
+      {{ intentos }}
+    </span></h4>
+    <p *ngIf="habilitarVolteo === true" class="text-primary fw-bold">¡Voltea 2 cartas ahora!</p>
+  </div>
+
+  <div class="row justify-content-center p-4">
+    <div class="col-8">
+      <div class="row">
+        <div class="col-3 mb-3" *ngFor="let carta of cartas">
+          <div class="card h-100" 
+               style="height: 100px !important; cursor: pointer;" 
+               [ngClass]="{'bg-success text-white': carta.estado === 'emparejada', 'bg-light': carta.estado === 'tapada'}"
+               (click)="voltearCarta(carta)">
+            
+            <div class="card-body d-flex align-items-center justify-content-center">
+              <h2 *ngIf="carta.estado === 'tapada'">❓</h2>
+              <h2 *ngIf="carta.estado !== 'tapada'">
+                {{ carta.imagen }}
+              </h2>
             </div>
           </div>
-        }
+        </div>
       </div>
-
-    <div class="row g-2">
-        <button (click)="iniciarJuego()" class="p-2 btn btn-success">MEZCLAR</button>
-        <button (click)="reiniciarJuego()" class="p-2 btn btn-warning">REINICIAR</button>
-        <button (click)="activarSeleccion()" class="p-2 btn btn-info"> {{intentos}}| {{jugable ? 'ELIGIENDO CARTAS...': 'SELECCIONAR 2 CARTAS'}}</button>
     </div>
+  </div>
 </div>
